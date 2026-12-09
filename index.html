@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Цель 2027</title>
+<meta name="claude:search" content="Личный трекер целей на 2027 год. Пять разделов: здоровье, финансы, дисциплина, работа, отношения. У каждой цели есть шаги с галочкой или крестом, срок с обратным отсчётом, а для серий вроде 100 дней подряд ещё и календарь по дням. Есть общий прогресс и резервная копия данных. Похож на трекер привычек и чек-лист.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#efe9dc;--card:#faf7ee;--line:#e4dcc6;--fg:#1f3d2e;--mute:#6b766c;--ok:#2e6b4c;--bad:#b5443a;--track:#e6dfca;--h1:#1f4232;--h2:#30604a;--on:#f1f6f1;--btn:#1f4232;--box:#b9b39c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root[data-theme="dark"]{--bg:#0e1712;--card:#16221b;--line:#243229;--fg:#e6eee8;--mute:#8a9a8f;--ok:#58b98a;--bad:#e8776b;--track:#223027;--h1:#173528;--h2:#25503d;--btn:#2e6b50;--box:#3b4d41;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 14px 64px}
+.hero{border-radius:28px;padding:20px 22px 24px;color:var(--on);background:radial-gradient(circle at 88% 22%,rgba(255,255,255,.07) 0 36%,transparent 36.5%),radial-gradient(circle at 88% 22%,rgba(255,255,255,.05) 0 58%,transparent 58.5%),linear-gradient(135deg,var(--h1),var(--h2))}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:var(--on);border-radius:999px;padding:10px 22px;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.eyebrow{margin-top:26px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(241,246,241,.72)}
+h1{font:600 42px/1.1 "Cormorant Garamond",Georgia,serif;margin:10px 0 12px;letter-spacing:.01em}
+.hx{background:none;border:0;color:inherit;opacity:.6;cursor:pointer;font:400 18px Inter,sans-serif;padding:4px 8px}
+.hero input{width:100%;color:var(--on);border-bottom:1px solid rgba(255,255,255,.5);padding:4px 0}
+.hero h1 input{font:600 42px/1.1 "Cormorant Garamond",Georgia,serif}
+.hero .sub input{font-size:16px}
+.ht{cursor:text}
+.sub{margin:0;font-size:16px;line-height:1.45;color:rgba(241,246,241,.85)}
+.hrow{display:flex;justify-content:space-between;gap:10px;margin-top:28px;font-size:15px;color:rgba(241,246,241,.9)}
+.hbar{height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:12px}
+.hbar i{display:block;height:100%;background:#d2e6d6;border-radius:999px;transition:width .3s}
+.bar{display:flex;height:6px;background:var(--track);border-radius:999px;overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;transition:width .3s}
+.bar .g{background:var(--ok)}.bar .r{background:var(--bad)}
+.meta{font-size:13px;color:var(--mute)}
+.meta b{color:var(--fg);font-weight:600}.meta .od{color:var(--bad)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--mute);font:500 12.5px Inter,system-ui,sans-serif;padding:12px 8px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--btn);border-color:transparent;color:var(--on)}
+.card,.goal,.newg,details{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 8px 18px -14px rgba(60,50,20,.35)}
+.goal{padding:0 20px 16px;margin-bottom:12px}
+.gtop{display:flex;width:100%;align-items:center;gap:8px;padding:18px 0 4px}
+.gtop input{flex:1}
+button.gt{flex:1;background:none;border:0;color:var(--fg);text-align:left;font:600 23px/1.2 "Cormorant Garamond",Georgia,serif;padding:0;cursor:pointer;overflow-wrap:anywhere}
+button.gp{background:none;border:0;color:var(--fg);font:700 20px "Cormorant Garamond",Georgia,serif;cursor:pointer;padding:6px 0 6px 4px;white-space:nowrap}
+.chev{display:inline-block;color:var(--mute);font:400 22px/1 Inter,sans-serif;transition:transform .2s}
+.open .chev{transform:rotate(90deg)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);display:flex;gap:10px;align-items:center}
+.dt input{padding:6px 0;font-size:15px;letter-spacing:0;text-transform:none}
+.strip{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:0 0 14px}
+.c{aspect-ratio:1;border:0;padding:0;border-radius:50%;background:var(--track);cursor:pointer}
+.c.g{background:var(--ok)}.c.r{background:var(--bad)}.c.t{outline:1.5px solid var(--fg);outline-offset:2px}.c.f{cursor:default;opacity:.5}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.sb{flex:1;min-width:0;overflow-wrap:anywhere}
+.step.s1 .sb>span{color:var(--mute)}
+.step.s2 .sb>span{color:var(--mute);text-decoration:line-through}
+.tx{cursor:text}
+.sd{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin-top:2px}
+.sd input{padding:2px 0;font-size:13px;color:inherit;border:0}
+.sd.od,.sd.od input{color:var(--bad)}
+.cb{width:28px;height:28px;flex:none;margin-top:1px;border-radius:8px;border:1.5px solid var(--box);background:none;color:#fff;font:700 15px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+.cb.s1{background:var(--ok);border-color:var(--ok)}
+.cb.s2{background:var(--bad);border-color:var(--bad)}
+.x{background:none;border:0;color:var(--mute);font:500 14px Inter,system-ui,sans-serif;cursor:pointer;padding:6px;opacity:.7}
+.x:hover{opacity:1}
+.acts{display:flex;justify-content:space-between;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.add{display:flex;gap:12px;margin-top:6px;align-items:flex-end;flex-wrap:wrap}
+input,select,textarea{font:400 16px Inter,system-ui,sans-serif;color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select{color-scheme:dark}
+input::placeholder{color:var(--mute);opacity:.7}
+input:focus,select:focus{outline:0;border-bottom-color:var(--fg)}
+select{color:var(--mute);padding-right:4px}
+select option{background:var(--card);color:var(--fg)}
+.add input{flex:1;min-width:0}
+.btn{background:var(--btn);color:var(--on);border:0;border-radius:999px;font:500 14px Inter,system-ui,sans-serif;padding:11px 20px;cursor:pointer}
+.btn.done{background:var(--ok)}
+.btn.alt{background:var(--track);color:var(--fg)}
+.newg{padding:4px 20px 14px;margin:0 0 12px}
+.empty{color:var(--mute);padding:20px 0}
+.sum{color:var(--mute);font-size:14px}
+details{margin-top:20px;padding:16px 20px;color:var(--mute)}
+summary{cursor:pointer;font-size:14px}
+textarea{width:100%;height:110px;margin:10px 0;font-size:13px;border:1px solid var(--line);border-radius:12px;padding:12px}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><button class="pill" id="theme" type="button">Тема</button><div class="eyebrow">Личный план</div><h1 id="ht"></h1><p class="sub" id="hs"></p><div id="all"></div></header>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div id="app"></div>
+<details id="bkp"><summary>Резервная копия</summary>
+<p class="sum">Данные хранятся в этом браузере. Скопируй их и сохрани в заметках, чтобы перенести на другое устройство.</p>
+<textarea id="bk" aria-label="Данные"></textarea>
+<div class="add"><button class="btn" data-bk="copy">Скопировать данные</button><button class="btn alt" data-bk="restore">Вставить данные</button></div>
+<p class="sum" id="bst"></p>
+</details>
+<p class="sum" id="stor" style="margin:14px 4px 0"></p>
+</main>
+<script>
+(function(){
+var K='goal2027',SECS=[['health','Здоровье'],['finance','Финансы'],['discipline','Дисциплина'],['work','Работа'],['love','Отношения']];
+function p2(n){return(n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function pd(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function diff(a,b){return Math.round((pd(a)-pd(b))/864e5)}
+function addd(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ymd(d)}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var T=ymd(new Date()),ed=null,edH=null,focusG=null,DT="Цель 2027",DS="Здоровье, финансы, дисциплина, работа и отношения · старт 1 января 2027";
+function mk(t,o,st){var g={id:uid(),title:t,steps:st.map(function(s){return{id:uid(),t:s,s:0}})};for(var k in(o||{}))g[k]=o[k];return g}
+var SEED=[
+['health','Спорт 100 дней подряд: 100 отжиманий, 100 приседаний, растяжка 5 мин',{kind:'streak',start:'2027-01-01',total:100,days:{}},['Выбрать фиксированное время и привязать к привычке','Разбить объём на подходы, например 5×20','Правило плохого дня: минимум 20 повторов']],
+['health','Питание в дефиците калорий',0,['Посчитать калории поддержания','Взять дефицит 300–500 ккал','Первые 2 недели записывать всё в приложении','Взвешиваться утром, смотреть среднее за неделю']],
+['health','Сбросить 5 кг',{due:'2027-03-31'},['Темп около 0,4–0,5 кг в неделю','Контрольная точка каждые 2 недели: минус 1 кг','Если отстаю, корректировать порции']],
+['health','Рука: 100 дней по 100 сгибаний-разгибаний и 100 вращений кисти',{kind:'streak',start:'2027-01-01',total:100,days:{}},['Неделя 1: по 30–50 повторов','Каждую неделю +10–20%, к 4-й неделе выйти на 100','При боли снизить объём на день-два']],
+['finance','Зарабатывать на трейдинге',0,['Вести журнал каждой сделки','Правила дня: лимит сделок и стоп-день','В конце месяца: итог, разбор ошибок, вывод прибыли']],
+['finance','Уйти из найма',0,['В январе посчитать месячные расходы','Прописать условие ухода: прибыль не меньше расходов N месяцев подряд и подушка','Раз в квартал сверять прогресс с условием']],
+['finance','Стабильно инвестировать',0,['Автоплатёж фиксированной суммы в день после зарплаты','Один инструмент на старте: облигации','Раз в квартал смотреть и докупать']],
+['finance','Не иметь долгов',0,['Выписать все долги: сумма, ставка, срок','Погашать сначала самый дорогой по ставке','Поставить дату нулевого долга и ежемесячный платёж']],
+['work','Заниматься тем, что приносит удовольствие',0,['Выписать 10 занятий, которые дают энергию','Оценить, какие из них могут приносить доход','Выбрать 1–2 направления и закрепить за ними часы в неделе']],
+['work','Иметь стабильность',0,['Определить стабильность в цифрах: доход и подушка на 3–6 месяцев','Завести один регулярный источник дохода помимо найма','Раз в месяц сверяться с цифрами']],
+['love','Спокойные, гармоничные отношения',0,['Раз в неделю вечер вдвоём без телефонов','Раз в месяц разговор о том, что работает и что улучшить']],
+['love','Дарить цветы каждый месяц',0,['Поставить 12 повторяющихся напоминаний в календаре','Заложить бюджет в месячные расходы']],
+['love','Сделать предложение',0,['Выбрать срок и повод','Бюджет на кольцо и подбор размера','Придумать формат и место']]];
+function seed(){var D={};SEED.forEach(function(x){(D[x[0]]=D[x[0]]||[]).push(mk(x[1],x[2],x[3]))});return D}
+function load(raw){var o=null;try{var v=raw!==undefined?raw:localStorage.getItem(K);if(v)o=JSON.parse(v)}catch(e){}
+ if(!o||!o.d)o={cur:'health',d:{}};
+ var n=0;for(var k in o.d)n+=o.d[k].length;if(!n)o.d=seed();return o}
+var S=null,TG=window.Telegram&&Telegram.WebApp,CS=(TG&&TG.initData&&TG.CloudStorage&&TG.isVersionAtLeast&&TG.isVersionAtLeast("6.9"))?TG.CloudStorage:null,CH=1500,oldN=0;
+if(TG){try{TG.ready();TG.expand()}catch(e){}}
+function setStatus(t,bad){var e=document.getElementById('stor');if(e){e.textContent=t;e.style.color=bad?'var(--bad)':''}}
+function save(){S.ts=Date.now();var s=JSON.stringify(S);try{localStorage.setItem(K,s)}catch(e){}
+ if(!CS){setStatus('Хранение: только на этом устройстве (облако Telegram недоступно)',1);return}
+ var n=Math.ceil(s.length/CH),i,left=n+1,fail='',tm;
+ setStatus('Сохраняю в облако Telegram…');
+ tm=setTimeout(function(){if(left>0)setStatus('Облако Telegram не отвечает (записано '+(n+1-left)+' из '+(n+1)+')',1)},6000);
+ function done(err,ok){if(err)fail=String(err);else if(ok===false)fail='запись отклонена';if(--left===0){clearTimeout(tm);setStatus(fail?'Ошибка облака Telegram: '+fail:'Сохранено в облаке Telegram ✓',!!fail)}}
+ for(i=0;i<n;i++)CS.setItem('d'+i,s.slice(i*CH,(i+1)*CH),done);
+ CS.setItem('n',String(n),done);
+ for(i=n;i<oldN;i++)CS.removeItem('d'+i);
+ oldN=n}
+function goals(){return S.d[S.cur]||(S.d[S.cur]=[])}
+function gById(id){return goals().filter(function(g){return g.id===id})[0]}
+function pr(g){var n=0,ok=0,bad=0;
+ if(g.kind==='streak'){n=g.total;ok=Object.keys(g.days||{}).length;for(var i=0;i<n;i++){var d=addd(g.start,i);if(d<T&&!g.days[d])bad++}}
+ else{n=g.steps.length;g.steps.forEach(function(s){if(s.s===1)ok++;else if(s.s===2)bad++})}
+ return{n:n,ok:ok,bad:bad}}
+function sec(id){var n=0,ok=0;(S.d[id]||[]).forEach(function(g){var a=pr(g);n+=a.n;ok+=a.ok});return{n:n,ok:ok}}
+function pc(a){return a.n?Math.round(a.ok/a.n*100):0}
+function rem(g,a){
+ if(g.kind==='streak'){var d=diff(T,g.start);if(d<0)return'Старт через '+(-d)+' дн.';if(d>=g.total)return'Серия завершена';return'День '+(d+1)+' из '+g.total}
+ if(!g.due)return'';var r=diff(g.due,T);if(r>0)return'Осталось '+r+' дн.';if(r===0)return'Срок сегодня';return a.ok<a.n?'<span class="od">Просрочено на '+(-r)+' дн.</span>':''}
+function goalHtml(g){
+ var a=pr(g),op=S.open===g.id,r=rem(g,a),h='<section class="goal'+(op?' open':'')+'" data-g="'+g.id+'">';
+ if(ed&&ed.g===g.id&&!ed.s)h+='<div class="gtop"><input data-edit value="'+esc(g.title)+'" maxlength="140"></div>';
+ else h+='<div class="gtop"><button class="gt" data-act="toggle" aria-expanded="'+op+'">'+esc(g.title)+'</button><button class="x" data-act="editg" aria-label="Переименовать цель">✎</button><button class="gp" data-act="toggle" aria-label="Развернуть">'+pc(a)+'% <span class="chev">›</span></button></div>';
+ h+='<div class="bar" role="progressbar" aria-valuenow="'+pc(a)+'" aria-valuemin="0" aria-valuemax="100"><i class="g" style="width:'+(a.n?a.ok/a.n*100:0)+'%"></i><i class="r" style="width:'+(a.n?a.bad/a.n*100:0)+'%"></i></div>';
+ h+='<div class="meta">'+(g.kind==='streak'?'Дней ':'Шагов ')+a.ok+' из '+a.n+(a.bad?' · не выполнено '+a.bad:'')+(r?' · <b>'+r+'</b>':'')+'</div>';
+ if(!op)return h+'</section>';
+ h+='<div class="row"><label class="dt">'+(g.kind==='streak'?'Старт':'Срок цели')+'<input type="date" data-date value="'+(g.kind==='streak'?g.start:(g.due||''))+'"></label>';
+ if(g.kind==='streak'){var dd=diff(T,g.start);if(dd>=0&&dd<g.total)h+='<button class="btn'+(g.days[T]?' done':'')+'" data-act="today">'+(g.days[T]?'Сегодня отмечено ✓':'Сегодня сделано')+'</button>';
+  h+='</div><div class="strip">';
+  for(var i=0;i<g.total;i++){var d=addd(g.start,i),c=g.days[d]?'g':(d<T?'r':'');if(d>T)c+=' f';if(d===T)c+=' t';h+='<button class="c '+c+'" '+(d<=T?'data-act="day" data-i="'+i+'"':'tabindex="-1"')+' aria-label="'+d+'"></button>'}
+  h+='</div>'}
+ else h+='</div>';
+ g.steps.forEach(function(s){
+  var od=s.due&&s.s!==1&&s.due<T,en=ed&&ed.s===s.id;
+  h+='<div class="step s'+s.s+'" data-s="'+s.id+'"><button class="cb s'+s.s+'" data-act="cycle" aria-label="Отметить шаг">'+(s.s===1?'✓':s.s===2?'✕':'')+'</button><div class="sb">';
+  h+=en?'<input data-edit value="'+esc(s.t)+'" maxlength="160">':'<span class="tx" data-act="edits">'+esc(s.t)+'</span>';
+  h+='<label class="sd'+(od?' od':'')+'">до <input type="date" data-sdate value="'+(s.due||'')+'"></label></div>';
+  if(!en)h+='<button class="x" data-act="edits" aria-label="Изменить шаг">✎</button>';
+  h+='<button class="x" data-act="dels" aria-label="Удалить шаг">×</button></div>'});
+ h+='<div class="add"><input data-in placeholder="Новый шаг" maxlength="160"><button class="btn" data-act="adds">Добавить</button></div>';
+ return h+'<div class="acts"><span></span><button class="x" data-act="delg">Удалить цель</button></div></section>'}
+function isDark(){return S.theme?S.theme==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function heroHtml(k,v,def){return edH===k?'<input data-hedit="'+k+'" value="'+esc(v||def)+'" maxlength="'+(k==='t'?60:140)+'">':'<span class="ht" data-hact="'+k+'">'+esc(v||def)+'</span><button class="hx" data-hact="'+k+'" aria-label="Изменить">✎</button>'}
+function heroRender(){document.getElementById('ht').innerHTML=heroHtml('t',S.title,DT);document.getElementById('hs').innerHTML=heroHtml('s',S.sub,DS);
+ document.getElementById('theme').textContent=isDark()?'☀ Светлая':'☾ Тёмная';
+ var hi=document.querySelector('[data-hedit]');if(hi){hi.focus();hi.select()}}
+function applyTheme(){var d=isDark();document.documentElement.setAttribute('data-theme',d?'dark':'light');try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.setHeaderColor){Telegram.WebApp.setHeaderColor(d?'#0e1712':'#efe9dc');Telegram.WebApp.setBackgroundColor(d?'#0e1712':'#efe9dc')}}catch(e){}}
+function render(){applyTheme();heroRender();
+ var tot={n:0,ok:0};
+ document.getElementById('tabs').innerHTML=SECS.map(function(s){var a=sec(s[0]);tot.n+=a.n;tot.ok+=a.ok;return'<button role="tab" aria-selected="'+(s[0]===S.cur)+'" data-tab="'+s[0]+'">'+s[1]+'</button>'}).join('');
+ document.getElementById('all').innerHTML='<div class="hrow"><span>'+pc(tot)+'% к цели</span><span>'+tot.ok+' из '+tot.n+'</span></div><div class="hbar"><i style="width:'+pc(tot)+'%"></i></div>';
+ var gs=goals(),h='<div class="add newg"><input id="ng" placeholder="Новая цель" maxlength="140"><select id="nk" aria-label="Тип цели"><option value="n">Цель с шагами</option><option value="s">Серия по дням</option></select><input id="nd" type="number" min="1" max="366" value="100" style="display:none;flex:none;width:80px" aria-label="Дней"><button class="btn" data-act="addg">Добавить</button></div>';
+ if(!gs.length)h+='<p class="empty">Здесь пока пусто. Запиши основную цель этого раздела.</p>';
+ gs.forEach(function(g){h+=goalHtml(g)});
+ document.getElementById('app').innerHTML=h;
+ if(focusG){var el=document.querySelector('[data-g="'+focusG+'"] [data-in]');if(el)el.focus();focusG=null}
+ if(ed){var i=document.querySelector('[data-edit]');if(i){i.focus();i.select()}}}
+function addGoal(){var i=document.getElementById('ng'),v=i.value.trim();if(!v)return;
+ var s=document.getElementById('nk').value==='s',o=s?{kind:'streak',start:T,total:Math.min(366,Math.max(1,+document.getElementById('nd').value||100)),days:{}}:0;
+ var ng=mk(v,o,[]);goals().push(ng);S.open=ng.id;save();render()}
+function addStep(el){var n=el.closest('[data-g]'),g=gById(n.getAttribute('data-g')),i=n.querySelector('[data-in]'),v=i.value.trim();if(!g||!v)return;g.steps.push({id:uid(),t:v,s:0});save();focusG=g.id;render()}
+function commit(el){if(!ed)return;var e=ed,v=el.value.trim();ed=null;var g=gById(e.g);
+ if(g&&v){if(e.s){g.steps.forEach(function(s){if(s.id===e.s)s.t=v})}else g.title=v;save()}render()}
+document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b){S.cur=b.getAttribute('data-tab');ed=null;save();render()}});
+var app=document.getElementById('app');
+document.getElementById('theme').addEventListener('click',function(){S.theme=isDark()?'light':'dark';save();render()});
+var hero=document.querySelector('.hero');
+function commitH(el){if(!edH)return;var k=edH,v=el.value.trim();edH=null;if(v){if(k==='t')S.title=v;else S.sub=v;save()}render()}
+hero.addEventListener('click',function(e){var b=e.target.closest('[data-hact]');if(b){edH=b.getAttribute('data-hact');ed=null;render()}});
+hero.addEventListener('keydown',function(e){var t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-hedit'))return;if(e.key==='Enter')commitH(t);else if(e.key==='Escape'){edH=null;render()}});
+hero.addEventListener('focusout',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-hedit'))commitH(e.target)});
+app.addEventListener('click',function(e){
+ var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act');
+ if(a==='addg')return addGoal();
+ if(a==='adds')return addStep(b);
+ var n=b.closest('[data-g]'),g=n&&gById(n.getAttribute('data-g'));if(!g)return;
+ var sn=b.closest('[data-s]'),sid=sn&&sn.getAttribute('data-s');
+ if(a==='cycle'){g.steps.forEach(function(s){if(s.id===sid)s.s=(s.s+1)%3});save();render()}
+ else if(a==='dels'){g.steps=g.steps.filter(function(s){return s.id!==sid});save();render()}
+ else if(a==='toggle'){S.open=(S.open===g.id)?null:g.id;save();render()}
+ else if(a==='editg'){ed={g:g.id,s:null};S.open=g.id;render()}
+ else if(a==='edits'){ed={g:g.id,s:sid};render()}
+ else if(a==='today'){if(g.days[T])delete g.days[T];else g.days[T]=1;save();render()}
+ else if(a==='day'){var d=addd(g.start,+b.getAttribute('data-i'));if(g.days[d])delete g.days[d];else g.days[d]=1;save();render()}
+ else if(a==='delg'){if(b.getAttribute('data-armed')){S.d[S.cur]=goals().filter(function(x){return x!==g});save();render()}else{b.setAttribute('data-armed','1');b.textContent='Точно удалить?';setTimeout(function(){if(b.isConnected){b.removeAttribute('data-armed');b.textContent='Удалить цель'}},3000)}}});
+app.addEventListener('change',function(e){var t=e.target;
+ if(t.id==='nk'){document.getElementById('nd').style.display=t.value==='s'?'':'none';return}
+ if(t.hasAttribute('data-sdate')){var g2=gById(t.closest('[data-g]').getAttribute('data-g')),sd=t.closest('[data-s]').getAttribute('data-s');if(g2)g2.steps.forEach(function(x){if(x.id===sd)x.due=t.value||''});save();render();return}
+ if(t.hasAttribute('data-date')){var g=gById(t.closest('[data-g]').getAttribute('data-g'));if(!g||!t.value)return;if(g.kind==='streak')g.start=t.value;else g.due=t.value;save();render()}});
+app.addEventListener('keydown',function(e){var t=e.target;
+ if(t.hasAttribute('data-edit')){if(e.key==='Enter')commit(t);else if(e.key==='Escape'){ed=null;render()}return}
+ if(e.key!=='Enter')return;
+ if(t.id==='ng')addGoal();else if(t.hasAttribute('data-in'))addStep(t)});
+app.addEventListener('focusout',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-edit'))commit(e.target)});
+document.getElementById('bkp').addEventListener('click',function(e){
+ var b=e.target.closest('[data-bk]');if(!b)return;var ta=document.getElementById('bk'),st=document.getElementById('bst');
+ if(b.getAttribute('data-bk')==='copy'){ta.value=JSON.stringify(S);ta.select();
+  var ok=function(){st.textContent='Скопировано. Вставь в заметки и храни.'},no=function(){st.textContent='Выдели текст в поле и скопируй вручную.'};
+  try{navigator.clipboard.writeText(ta.value).then(ok,function(){try{document.execCommand('copy')?ok():no()}catch(x){no()}})}catch(x){try{document.execCommand('copy')?ok():no()}catch(y){no()}}}
+ else{try{var o=JSON.parse(ta.value);if(!o||typeof o.d!=='object')throw 0;S=o;if(!S.cur)S.cur='health';save();render();st.textContent='Данные восстановлены.'}catch(x){st.textContent='Не получилось прочитать данные. Проверь, что вставлен весь текст.'}}});
+S=load();render();
+if(CS){setStatus('Проверяю облако Telegram…');
+ CS.getItem('n',function(err,n){n=+n||0;
+  if(err){setStatus('Ошибка облака Telegram: '+err,1);return}
+  if(!n){save();return}
+  oldN=n;var ks=[];for(var i=0;i<n;i++)ks.push('d'+i);
+  CS.getItems(ks,function(e2,v){
+   if(e2){setStatus('Ошибка чтения облака: '+e2,1);return}
+   var u='',C=null;for(var j=0;j<n;j++)u+=(v&&v['d'+j])||'';
+   try{C=JSON.parse(u)}catch(x){}
+   if(C&&C.d){var cn=0;for(var k in C.d)cn+=C.d[k].length;if(!cn)C=null}else C=null;
+   if(C&&(C.ts||0)>(S.ts||0)){S=C;render();setStatus('Загружено из облака Telegram ✓')}else save()})})}
+else setStatus('Хранение: только на этом устройстве (открыто не из Telegram)',1);
+})();
+</script>
+</body>
+</html>
